@@ -128,10 +128,10 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AuthMethod method,  String username,  String password,  String phoneOrEmail,  String otp,  String ssoProvider,  String ssoToken)?  ready,TResult Function()?  loading,TResult Function( AuthSessionModel session)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AuthMethod method,  String email,  String password,  String phoneOrEmail,  String otp,  String ssoProvider,  String ssoToken)?  ready,TResult Function()?  loading,TResult Function( AuthSessionModel session)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Ready() when ready != null:
-return ready(_that.method,_that.username,_that.password,_that.phoneOrEmail,_that.otp,_that.ssoProvider,_that.ssoToken);case _Loading() when loading != null:
+return ready(_that.method,_that.email,_that.password,_that.phoneOrEmail,_that.otp,_that.ssoProvider,_that.ssoToken);case _Loading() when loading != null:
 return loading();case _Success() when success != null:
 return success(_that.session);case _Error() when error != null:
 return error(_that.message);case _:
@@ -152,10 +152,10 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AuthMethod method,  String username,  String password,  String phoneOrEmail,  String otp,  String ssoProvider,  String ssoToken)  ready,required TResult Function()  loading,required TResult Function( AuthSessionModel session)  success,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AuthMethod method,  String email,  String password,  String phoneOrEmail,  String otp,  String ssoProvider,  String ssoToken)  ready,required TResult Function()  loading,required TResult Function( AuthSessionModel session)  success,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
 case _Ready():
-return ready(_that.method,_that.username,_that.password,_that.phoneOrEmail,_that.otp,_that.ssoProvider,_that.ssoToken);case _Loading():
+return ready(_that.method,_that.email,_that.password,_that.phoneOrEmail,_that.otp,_that.ssoProvider,_that.ssoToken);case _Loading():
 return loading();case _Success():
 return success(_that.session);case _Error():
 return error(_that.message);case _:
@@ -175,10 +175,10 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AuthMethod method,  String username,  String password,  String phoneOrEmail,  String otp,  String ssoProvider,  String ssoToken)?  ready,TResult? Function()?  loading,TResult? Function( AuthSessionModel session)?  success,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AuthMethod method,  String email,  String password,  String phoneOrEmail,  String otp,  String ssoProvider,  String ssoToken)?  ready,TResult? Function()?  loading,TResult? Function( AuthSessionModel session)?  success,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
 case _Ready() when ready != null:
-return ready(_that.method,_that.username,_that.password,_that.phoneOrEmail,_that.otp,_that.ssoProvider,_that.ssoToken);case _Loading() when loading != null:
+return ready(_that.method,_that.email,_that.password,_that.phoneOrEmail,_that.otp,_that.ssoProvider,_that.ssoToken);case _Loading() when loading != null:
 return loading();case _Success() when success != null:
 return success(_that.session);case _Error() when error != null:
 return error(_that.message);case _:
@@ -193,11 +193,11 @@ return error(_that.message);case _:
 
 
 class _Ready implements TellerAuthState {
-  const _Ready({required this.method, required this.username, required this.password, required this.phoneOrEmail, required this.otp, required this.ssoProvider, required this.ssoToken});
+  const _Ready({required this.method, required this.email, required this.password, required this.phoneOrEmail, required this.otp, required this.ssoProvider, required this.ssoToken});
   
 
  final  AuthMethod method;
- final  String username;
+ final  String email;
  final  String password;
  final  String phoneOrEmail;
  final  String otp;
@@ -214,16 +214,16 @@ _$ReadyCopyWith<_Ready> get copyWith => __$ReadyCopyWithImpl<_Ready>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ready&&(identical(other.method, method) || other.method == method)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.phoneOrEmail, phoneOrEmail) || other.phoneOrEmail == phoneOrEmail)&&(identical(other.otp, otp) || other.otp == otp)&&(identical(other.ssoProvider, ssoProvider) || other.ssoProvider == ssoProvider)&&(identical(other.ssoToken, ssoToken) || other.ssoToken == ssoToken));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ready&&(identical(other.method, method) || other.method == method)&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password)&&(identical(other.phoneOrEmail, phoneOrEmail) || other.phoneOrEmail == phoneOrEmail)&&(identical(other.otp, otp) || other.otp == otp)&&(identical(other.ssoProvider, ssoProvider) || other.ssoProvider == ssoProvider)&&(identical(other.ssoToken, ssoToken) || other.ssoToken == ssoToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,method,username,password,phoneOrEmail,otp,ssoProvider,ssoToken);
+int get hashCode => Object.hash(runtimeType,method,email,password,phoneOrEmail,otp,ssoProvider,ssoToken);
 
 @override
 String toString() {
-  return 'TellerAuthState.ready(method: $method, username: $username, password: $password, phoneOrEmail: $phoneOrEmail, otp: $otp, ssoProvider: $ssoProvider, ssoToken: $ssoToken)';
+  return 'TellerAuthState.ready(method: $method, email: $email, password: $password, phoneOrEmail: $phoneOrEmail, otp: $otp, ssoProvider: $ssoProvider, ssoToken: $ssoToken)';
 }
 
 
@@ -234,7 +234,7 @@ abstract mixin class _$ReadyCopyWith<$Res> implements $TellerAuthStateCopyWith<$
   factory _$ReadyCopyWith(_Ready value, $Res Function(_Ready) _then) = __$ReadyCopyWithImpl;
 @useResult
 $Res call({
- AuthMethod method, String username, String password, String phoneOrEmail, String otp, String ssoProvider, String ssoToken
+ AuthMethod method, String email, String password, String phoneOrEmail, String otp, String ssoProvider, String ssoToken
 });
 
 
@@ -251,10 +251,10 @@ class __$ReadyCopyWithImpl<$Res>
 
 /// Create a copy of TellerAuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? method = null,Object? username = null,Object? password = null,Object? phoneOrEmail = null,Object? otp = null,Object? ssoProvider = null,Object? ssoToken = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? method = null,Object? email = null,Object? password = null,Object? phoneOrEmail = null,Object? otp = null,Object? ssoProvider = null,Object? ssoToken = null,}) {
   return _then(_Ready(
 method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
-as AuthMethod,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as AuthMethod,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,phoneOrEmail: null == phoneOrEmail ? _self.phoneOrEmail : phoneOrEmail // ignore: cast_nullable_to_non_nullable
 as String,otp: null == otp ? _self.otp : otp // ignore: cast_nullable_to_non_nullable

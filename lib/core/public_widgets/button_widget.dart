@@ -1,3 +1,4 @@
+import 'package:advanced_banking_system_teller_web/core/public_widgets/loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -13,6 +14,7 @@ class ButtonWidget extends StatelessWidget {
   final double? height;
   final Color? borderColor;
   final double? borderWidth;
+  final bool isLoading;
   const ButtonWidget({
     super.key,
     required this.title,
@@ -24,6 +26,7 @@ class ButtonWidget extends StatelessWidget {
     this.height,
     this.borderColor,
     this.borderWidth,
+    this.isLoading = false,
   });
 
   @override
@@ -33,20 +36,24 @@ class ButtonWidget extends StatelessWidget {
       height: height ?? 52.h,
       child: Material(
         borderRadius: BorderRadius.all(Radius.circular(radius ?? 16.r)),
-        color: backgroundColor ?? AppColors.orangeColor,
+        color: backgroundColor ?? AppColors.blueColor,
         child: InkWell(
           borderRadius: BorderRadius.all(Radius.circular(radius ?? 16.r)),
           onTap: onTap,
           child: Ink(
             decoration: BoxDecoration(
-              color: backgroundColor ?? AppColors.orangeColor,
+              color: backgroundColor ?? AppColors.blueColor,
               borderRadius: BorderRadius.all(Radius.circular(radius ?? 16.r)),
               border: Border.all(
-                color: borderColor ?? AppColors.orangeColor,
+                color: borderColor ?? AppColors.blueColor,
                 width: borderWidth ?? 1.5.w,
               ),
             ),
-            child: Center(child: Text(title, style: textStyle)),
+            child: Center(
+              child: isLoading
+                  ? const LoadingWidget()
+                  : Text(title, style: textStyle),
+            ),
           ),
         ),
       ),

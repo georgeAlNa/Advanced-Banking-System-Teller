@@ -4,7 +4,7 @@ part of 'teller_auth_cubit.dart';
 class TellerAuthState with _$TellerAuthState {
   const factory TellerAuthState.ready({
     required AuthMethod method,
-    required String username,
+    required String email,
     required String password,
     required String phoneOrEmail,
     required String otp,

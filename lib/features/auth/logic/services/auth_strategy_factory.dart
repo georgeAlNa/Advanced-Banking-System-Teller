@@ -11,7 +11,7 @@ class AuthStrategyFactory {
   AuthStrategy create({
     required TellerAuthRepo repo,
     required AuthMethod method,
-    required String username,
+    required String email,
     required String password,
     required String phoneOrEmail,
     required String otp,
@@ -22,7 +22,7 @@ class AuthStrategyFactory {
       case AuthMethod.password:
         return PasswordAuthStrategy(
           repo: repo,
-          username: username,
+          email: email,
           password: password,
         );
       case AuthMethod.otp:

@@ -17,11 +17,11 @@ Future<void> setupGetit() async {
   //! teller_auth
 
   getIt.registerLazySingleton<TellerAuthRemoteDataSource>(
-    () => TellerAuthRemoteDataSourceMock(),
+    () => TellerAuthRemoteDataSourceImp(apiServicesImpl: getIt()),
   );
 
   getIt.registerLazySingleton<TellerAuthRepo>(
-    () => TellerAuthRepoImpl(remote: getIt()),
+    () => TellerAuthRepoImpl(remote: getIt(), networkInfo: getIt()),
   );
 
   getIt.registerFactory<TellerAuthCubit>(

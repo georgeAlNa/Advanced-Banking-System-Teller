@@ -1,13 +1,16 @@
+import 'package:advanced_banking_system_teller_web/core/constants/text_styles.dart';
 import 'package:advanced_banking_system_teller_web/core/helpers/spacing.dart';
+import 'package:advanced_banking_system_teller_web/core/public_widgets/button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/helpers/input_validation_type.dart';
 import '../../../../core/public_widgets/snack_bar_widget.dart';
+import '../../../../core/public_widgets/text_field_widget.dart';
 import '../../logic/cubit/teller_auth_cubit.dart';
 import '../../logic/services/auth_method.dart';
-import '../widgets/input.dart';
 import '../widgets/method_tabs.dart';
 import '../widgets/sso_provider.dart';
 
@@ -32,6 +35,7 @@ class TellerLoginScreen extends StatelessWidget {
         );
       },
       builder: (context, state) {
+        final cubit = context.read<TellerAuthCubit>();
         final isLoading = state.maybeWhen(
           loading: () => true,
           orElse: () => false,
@@ -95,168 +99,154 @@ class TellerLoginScreen extends StatelessWidget {
                               color: AppColors.blueColor,
                               borderRadius: BorderRadius.circular(18.r),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Teller Portal',
-                                  style: TextStyle(
-                                    color: AppColors.whiteColor,
-                                    fontSize: 28.sp,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                                verticalSpace(10),
-                                Text(
-                                  'Secure access to branch operations.',
-                                  style: TextStyle(
-                                    color: AppColors.whiteColor.withOpacity(
-                                      0.9,
+                            child: Form(
+                              key: cubit.formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Teller Portal',
+                                    style: TextStyle(
+                                      color: AppColors.whiteColor,
+                                      fontSize: 28.sp,
+                                      fontWeight: FontWeight.w900,
                                     ),
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
                                   ),
-                                ),
-                                verticalSpace(100),
-
-                                Container(
-                                  padding: EdgeInsets.all(22.r),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.whiteColor,
-                                    borderRadius: BorderRadius.circular(18.r),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        blurRadius: 20.r,
-                                        offset: Offset(0, 10.h),
-                                        color: Colors.black.withOpacity(0.06),
+                                  verticalSpace(10),
+                                  Text(
+                                    'Secure access to branch operations.',
+                                    style: TextStyle(
+                                      color: AppColors.whiteColor.withOpacity(
+                                        0.9,
                                       ),
-                                    ],
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'Sign in',
-                                        style: TextStyle(
-                                          color: AppColors.textDark,
-                                          fontSize: 20.sp,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                      verticalSpace(14),
+                                  verticalSpace(100),
 
-                                      MethodTabs(
-                                        selected: method,
-                                        onSelected: context
-                                            .read<TellerAuthCubit>()
-                                            .changeMethod,
-                                      ),
-
-                                      verticalSpace(16),
-
-                                      if (method == AuthMethod.password) ...[
-                                        Input(
-                                          label: 'Username',
-                                          hint: 'e.g. teller01',
-                                          enabled: !isLoading,
-                                          onChanged: context
-                                              .read<TellerAuthCubit>()
-                                              .setUsername,
-                                        ),
-                                        verticalSpace(12),
-                                        Input(
-                                          label: 'Password',
-                                          hint: '••••',
-                                          enabled: !isLoading,
-                                          obscure: true,
-                                          onChanged: context
-                                              .read<TellerAuthCubit>()
-                                              .setPassword,
+                                  Container(
+                                    padding: EdgeInsets.all(22.r),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.whiteColor,
+                                      borderRadius: BorderRadius.circular(18.r),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          blurRadius: 20.r,
+                                          offset: Offset(0, 10.h),
+                                          color: Colors.black.withOpacity(0.06),
                                         ),
                                       ],
-
-                                      if (method == AuthMethod.otp) ...[
-                                        Input(
-                                          label: 'Phone / Email',
-                                          hint:
-                                              'e.g. +9665xxxx / user@mail.com',
-                                          enabled: !isLoading,
-                                          onChanged: context
-                                              .read<TellerAuthCubit>()
-                                              .setPhoneOrEmail,
-                                        ),
-                                        verticalSpace(12),
-                                        Input(
-                                          label: 'OTP',
-                                          hint: '6 digits',
-                                          enabled: !isLoading,
-                                          onChanged: context
-                                              .read<TellerAuthCubit>()
-                                              .setOtp,
-                                        ),
-                                      ],
-
-                                      if (method == AuthMethod.sso) ...[
-                                        SsoProvider(
-                                          enabled: !isLoading,
-                                          onChanged: context
-                                              .read<TellerAuthCubit>()
-                                              .setSsoProvider,
-                                        ),
-                                        verticalSpace(12),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
                                         Text(
-                                          'SSO token is mocked for now.',
+                                          'Sign in',
                                           style: TextStyle(
-                                            color: AppColors.secondartTextColor,
-                                            fontSize: 12.sp,
+                                            color: AppColors.textDark,
+                                            fontSize: 20.sp,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                        verticalSpace(14),
+
+                                        MethodTabs(
+                                          selected: method,
+                                          onSelected: cubit.changeMethod,
+                                        ),
+
+                                        verticalSpace(16),
+
+                                        if (method == AuthMethod.password) ...[
+                                          TextFieldWidget(
+                                            controller: cubit.emailController,
+                                            hintText:
+                                                'runte.makayla@example.com',
+                                            labelText: 'Email',
+                                            obscureText: false,
+                                            keyboardType:
+                                                TextInputType.emailAddress,
+                                            validationType:
+                                                InputValidationType.email,
+                                          ),
+                                          verticalSpace(12),
+                                          TextFieldWidget(
+                                            controller:
+                                                cubit.passwordController,
+                                            hintText: '••••••',
+                                            labelText: 'Password',
+                                            obscureText: true,
+                                            validationType:
+                                                InputValidationType.password,
+                                          ),
+                                        ],
+
+                                        if (method == AuthMethod.otp) ...[
+                                          TextFieldWidget(
+                                            controller:
+                                                cubit.phoneOrEmailController,
+                                            hintText:
+                                                '+9665xxxx / user@mail.com',
+                                            labelText: 'Phone / Email',
+                                            obscureText: false,
+                                            keyboardType:
+                                                TextInputType.emailAddress,
+                                            validationType: InputValidationType
+                                                .emailOrPhone,
+                                          ),
+                                          verticalSpace(12),
+                                          TextFieldWidget(
+                                            controller: cubit.otpController,
+                                            hintText: '6 digits',
+                                            labelText: 'OTP',
+                                            obscureText: false,
+                                            keyboardType: TextInputType.number,
+                                            validationType:
+                                                InputValidationType.number,
+                                          ),
+                                        ],
+
+                                        if (method == AuthMethod.sso) ...[
+                                          SsoProvider(
+                                            enabled: !isLoading,
+                                            onChanged: cubit.setSsoProvider,
+                                          ),
+                                          verticalSpace(12),
+                                          Text(
+                                            'SSO token is mocked for now.',
+                                            style: TextStyle(
+                                              color:
+                                                  AppColors.secondartTextColor,
+                                              fontSize: 12.sp,
+                                            ),
+                                          ),
+                                        ],
+
+                                        verticalSpace(18),
+                                        SizedBox(
+                                          height: 44.h,
+                                          child: ButtonWidget(
+                                            title: 'Login',
+                                            isLoading: isLoading,
+                                            onTap: () {
+                                              final valid =
+                                                  cubit.formKey.currentState
+                                                      ?.validate() ??
+                                                  false;
+                                              if (valid) cubit.login();
+                                            },
+                                            textStyle:
+                                                AppTextStyles.font12WhiteBold,
                                           ),
                                         ),
                                       ],
-
-                                      verticalSpace(18),
-                                      SizedBox(
-                                        height: 44.h,
-                                        child: ElevatedButton(
-                                          onPressed: isLoading
-                                              ? null
-                                              : context
-                                                    .read<TellerAuthCubit>()
-                                                    .login,
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                AppColors.blueColor,
-                                            foregroundColor:
-                                                AppColors.whiteColor,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(10.r),
-                                            ),
-                                            elevation: 0,
-                                          ),
-                                          child: isLoading
-                                              ? SizedBox(
-                                                  width: 18.w,
-                                                  height: 18.w,
-                                                  child:
-                                                      const CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                      ),
-                                                )
-                                              : Text(
-                                                  'Login',
-                                                  style: TextStyle(
-                                                    fontSize: 13.sp,
-                                                    fontWeight: FontWeight.w900,
-                                                  ),
-                                                ),
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
