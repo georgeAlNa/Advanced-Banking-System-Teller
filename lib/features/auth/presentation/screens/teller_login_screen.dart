@@ -1,6 +1,8 @@
 import 'package:advanced_banking_system_teller_web/core/constants/text_styles.dart';
+import 'package:advanced_banking_system_teller_web/core/helpers/extentions.dart';
 import 'package:advanced_banking_system_teller_web/core/helpers/spacing.dart';
 import 'package:advanced_banking_system_teller_web/core/public_widgets/button_widget.dart';
+import 'package:advanced_banking_system_teller_web/core/routing/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -27,7 +29,10 @@ class TellerLoginScreen extends StatelessWidget {
               context,
               'Welcome ${session.displayName} (${session.role.name})',
             );
-            // TODO: navigate to teller dashboard
+            context.pushNamedAndRemoveUntil(
+              Routes.dashBoardScreen,
+              predicate: (predicate) => false,
+            );
           },
           error: (msg) {
             showAppSnackBar(context, msg);
@@ -179,8 +184,8 @@ class TellerLoginScreen extends StatelessWidget {
                                             hintText: '••••••',
                                             labelText: 'Password',
                                             obscureText: true,
-                                            validationType:
-                                                InputValidationType.password,
+                                            // validationType:
+                                            //     InputValidationType.password,
                                           ),
                                         ],
 
