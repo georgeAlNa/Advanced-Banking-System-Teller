@@ -16,6 +16,15 @@ import '../../features/deposit/data/datasources/teller_deposit_remote_dara_sourc
 import '../../features/deposit/data/repos/teller_deposit_repo.dart';
 import '../../features/deposit/data/repos/teller_deposit_repo_impl.dart';
 import '../../features/deposit/logic/cubit/teller_deposit_cubit.dart';
+import '../../features/pending_approvals/data/datasources/pending_approvals_remote_data_source.dart';
+import '../../features/pending_approvals/data/repos/pending_approvals_repo.dart';
+import '../../features/pending_approvals/data/repos/pending_approvals_repo_impl.dart';
+import '../../features/pending_approvals/logic/cubit/pending_approvals_cubit.dart';
+import '../../features/pending_approvals/logic/services/pending_approvals_facade.dart';
+import '../../features/transaction_approve/data/datasources/transaction_approve_remote_data_source.dart';
+import '../../features/transaction_approve/data/repos/transaction_approve_repo.dart';
+import '../../features/transaction_approve/data/repos/transaction_approve_repo_impl.dart';
+import '../../features/transaction_approve/logic/cubit/transaction_approve_cubit.dart';
 import '../../features/withdraw/data/datasources/teller_withdraw_remote_data_source.dart';
 import '../../features/withdraw/data/repos/teller_withdraw_repo.dart';
 import '../../features/withdraw/data/repos/teller_withdraw_repo_impl.dart';
@@ -96,6 +105,42 @@ Future<void> setupGetit() async {
       repo: getIt(),
       eventBus: getIt<DashboardEventBus>(),
     ),
+  );
+
+  //! teller_pending approvals
+
+  // Remote DS
+  getIt.registerLazySingleton<PendingApprovalsRemoteDataSource>(
+    () => PendingApprovalsRemoteDataSourceImpl(api: getIt()),
+  );
+
+  // Repo
+  getIt.registerLazySingleton<PendingApprovalsRepo>(
+    () => PendingApprovalsRepoImpl(getIt(), remote: getIt()),
+  );
+
+  // Facade (Pattern)
+  getIt.registerLazySingleton<PendingApprovalsFacade>(
+    () => PendingApprovalsFacade(repo: getIt()),
+  );
+
+  // Cubit
+  getIt.registerFactory<PendingApprovalsCubit>(
+    () => PendingApprovalsCubit(facade: getIt()),
+  );
+
+  //! teller_transaction approve
+
+  getIt.registerLazySingleton<TransactionApproveRemoteDataSource>(
+    () => TransactionApproveRemoteDataSourceImpl(api: getIt()),
+  );
+
+  getIt.registerLazySingleton<TransactionApproveRepo>(
+    () => TransactionApproveRepoImpl(getIt(), remote: getIt()),
+  );
+
+  getIt.registerFactory<TransactionApproveCubit>(
+    () => TransactionApproveCubit(repo: getIt()),
   );
 
   //! Core

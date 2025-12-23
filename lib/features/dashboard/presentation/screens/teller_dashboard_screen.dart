@@ -87,6 +87,27 @@ class _TellerDashboardScreenState extends State<TellerDashboardScreen> {
                           // KPIs
                           KpiCardsRow(kpis: snapshot.kpis),
                           verticalSpace(16),
+                          verticalSpace(12),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: OutlinedButton.icon(
+                              onPressed: () => context.pushNamed(
+                                Routes.pendingApprovalsScreen,
+                              ),
+                              icon: const Icon(
+                                Icons.verified_user,
+                                color: AppColors.whiteColor,
+                              ),
+                              label: const Text('Pending Approvals'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.whiteColor,
+                                side: BorderSide(
+                                  color: AppColors.whiteColor.withOpacity(0.35),
+                                ),
+                              ),
+                            ),
+                          ),
+                          verticalSpace(12),
 
                           verticalSpace(12),
 
