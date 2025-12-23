@@ -1,142 +1,164 @@
-# Advanced Banking System — Teller Web (Flutter)
 
-This repository contains the **Teller Web Portal** for the Advanced Banking System, built with **Flutter Web**.
-
-The Teller portal focuses on daily branch operations: cash handling, customer lookup, transfers, reports, and auditing. The project demonstrates applying **software design patterns** in real banking workflows.
+Below are the design patterns applied in the Teller Web app, what problem each one solves, and how it was implemented in code.
 
 ---
 
-## Architecture (Feature-Based)
+### 1) Strategy Pattern — `teller_auth` (Teller Login)
 
-Each feature follows this structure:
+**Why Strategy?**  
+Teller login can be performed using different methods (Password / OTP / SSO). We want to **switch the login algorithm at runtime** without filling the Cubit with large `if/else` blocks.
 
-- `data/` → data models + remote/local datasources + repository implementations  
-- `logic/` → state management + business logic + design pattern code  
-- `presentation/` → UI screens and reusable widgets
+**How it works in this project**  
+- A common interface defines the contract of any login method.
+- Each login method is implemented as a separate strategy class.
+- A factory chooses the correct strategy based on the selected `AuthMethod`.
+- The Cubit remains clean: it only requests a strategy and calls `login()`.
 
----
+**Key files**
+- `features/auth/logic/services/auth_method.dart`  
+  Defines the selected login method (password / otp / sso).
+- `features/auth/logic/services/auth_strategy.dart`  
+  Strategy interface.
+- `features/auth/logic/services/password_auth_strategy.dart`  
+  Concrete strategy (Password).
+- `features/auth/logic/services/otp_auth_strategy.dart`  
+  Concrete strategy (OTP).
+- `features/auth/logic/services/sso_auth_strategy.dart`  
+  Concrete strategy (SSO).
+- `features/auth/logic/services/auth_strategy_factory.dart`  
+  Creates the right strategy.
+- `features/auth/logic/cubit/teller_auth_cubit.dart`  
+  Uses the factory to execute the chosen strategy.
 
-## Teller Features Overview
+**Runtime flow**
+1. UI selects a method (tabs: Password / OTP / SSO).
+2. `TellerAuthCubit` calls `AuthStrategyFactory.create(...)`.
+3. The factory returns a concrete strategy.
+4. Cubit calls `strategy.login()`.
+5. Emits `success(session)` or `error(message)`.
 
-### 1) `teller_auth` — **Strategy Pattern**
-**Purpose:** Teller login + load user role (Customer / Teller / Manager / Admin).  
-**Why Strategy?** Authentication methods may change at runtime (Password / OTP / SSO / Biometric).  
-The UI selects an auth method, and the Cubit uses the correct strategy without changing UI code.
-
-**Examples:**
-- `PasswordAuthStrategy`
-- `OtpAuthStrategy`
-- `SsoAuthStrategy`
-
----
-
-### 2) `teller_dashboard` — **Observer Pattern**
-**Purpose:** Teller dashboard with live indicators:
-- Today’s transactions count
-- Total deposits/withdrawals
-- Alerts & notifications
-
-**Why Observer?** The dashboard reacts to system events (e.g., `TransactionCreated`, `TransactionPosted`, `AlertRaised`).  
-Multiple widgets update automatically when events occur.
-
----
-
-### 3) `customer_lookup` — **Facade Pattern**
-**Purpose:** Search customer by ID/phone/email and view:
-- Customer profile
-- Accounts summary
-- Recent transactions
-
-**Why Facade?** This screen needs several backend calls behind the scenes.  
-Facade provides a **single simplified API** to the UI (e.g., `loadCustomerProfile()`), hiding complex internal operations.
+**Benefits**
+- Easy to add new login methods later (e.g., Biometric) without touching Cubit logic.
+- Better testability: each strategy can be unit-tested independently.
 
 ---
 
-### 4) `cash_operations` — **State Pattern**
-**Purpose:** Deposit / Withdraw flow:
-- validate
-- post
-- reverse / fail
-- generate receipt
+### 2) Observer Pattern — `teller_dashboard` (Live Dashboard)
 
-**Why State?** Cash operations move through clear states:
-`Draft → Validated → Posted → Reversed/Failed`  
-State pattern keeps behavior clean and prevents invalid actions (e.g., posting before validation).
+**Why Observer?**  
+The dashboard must update automatically when events happen in the system:
+- a transaction is created/posted
+- an alert is raised
+- branch activity changes
 
----
+We want **multiple widgets** (KPIs, recent activity, alerts) to refresh when events occur, without tight coupling.
 
-### 5) `teller_transfers` — **Adapter Pattern**
-**Purpose:** Branch transfers:
-- internal transfers
-- scalable to external banks / legacy gateways
+**How it works in this project**  
+- `DashboardEventBus` acts as the **Publisher** (broadcast stream).
+- `DashboardEventListener` acts as the **Subscriber**.
+- The listener forwards incoming events to `TellerDashboardCubit.updateFromEvent(...)`.
+- The UI updates automatically via Bloc state changes.
 
-**Why Adapter?** Different payment gateways or legacy systems expose different APIs.  
-Adapter converts them into **one unified interface** for transfers.
+**Key files**
+- `features/dashboard/logic/services/dashboard_event_bus.dart`  
+  Publisher: exposes `stream` and `publish(event)`.
+- `features/dashboard/logic/services/dashboard_events.dart`  
+  Event types (e.g., `TransactionCreated`, `AlertRaised`).
+- `features/dashboard/logic/services/dashboard_event_listener.dart`  
+  Subscriber: listens to events and calls the Cubit.
+- `features/dashboard/logic/cubit/teller_dashboard_cubit.dart`  
+  Updates the snapshot based on events.
+- `features/dashboard/presentation/screens/teller_dashboard_screen.dart`  
+  UI + simulate buttons that publish events + the latest withdraw/deposit operation.
 
----
+**Runtime flow**
+1. A feature publishes an event (`eventBus.publish(...)`).
+2. Listener receives it via stream subscription.
+3. Listener calls `cubit.updateFromEvent(event)`.
+4. Cubit emits a new state → dashboard UI rebuilds.
 
-### 6) `scheduled_transactions` — **Strategy Pattern**
-**Purpose:** Scheduled / recurring transfers and payments (e.g., monthly loan installment).  
-**Why Strategy?** Scheduling logic can vary at runtime:
-- daily / weekly / monthly
-- first business day vs same day-of-month
-
----
-
-### 7) `receipts_and_printing` — **Decorator Pattern**
-**Purpose:** Generate and print/export receipts (PDF/Print) with optional features:
-- logo
-- QR code
-- extra details / audit info
-- summary vs full receipt
-
-**Why Decorator?** Add/remove receipt features dynamically without modifying the base receipt.
+**Benefits**
+- No direct dependency between deposit/withdraw screens and dashboard widgets.
+- Adding new event types is simple and scalable.
 
 ---
 
-### 8) `teller_reports` — **Facade Pattern**
-**Purpose:** Daily branch reports:
-- daily transactions summary
-- account summaries
-- audit logs summary
+### 3) State Pattern — `teller_deposit` & `teller_withdraw` (Transaction Flow)
 
-**Why Facade?** Reports aggregate data from multiple sources.  
-Facade gives the UI a simple method like `generateDailyReport()`.
+**Why State?**  
+Deposit/withdraw processes go through clear states:
+- Ready (form input)
+- Submitting (API request in progress)
+- Success (receipt view)
+- Error (show message and allow retry)
 
----
+Using a State Pattern ensures each state has explicit behavior and UI rendering.
 
-### 9) `audit_and_activity` — **Observer Pattern**
-**Purpose:** Audit logging and activity feed for teller actions.  
-**Why Observer?** Any important event (deposit/withdraw/transfer) should notify the audit subsystem automatically, without tight coupling to UI screens.
+**How it works in this project**  
+We model the feature using **union states** (typically via `freezed`) such as:
+- `ready(...)`
+- `submitting(...)`
+- `success(data)`
+- `error(message, ...)`
 
----
+The screen displays different widgets depending on the current state:
+- Form view during `ready`
+- Loading/disabled submit during `submitting`
+- Receipt view during `success`
+- SnackBar + fallback to `ready` after `error`
 
-### 10) `support_tickets` (Optional) — **State Pattern**
-**Purpose:** Create and manage support tickets for customers.  
-**Why State?** Ticket lifecycle has clear states:
-`Open → InProgress → WaitingCustomer → Resolved → Closed`
+**Key files (example paths)**
+- `features/deposit/logic/cubit/teller_deposit_cubit.dart`
+- `features/deposit/logic/cubit/teller_deposit_state.dart`
+- `features/deposit/presentation/screens/teller_deposit_screen.dart`
+- `features/withdraw/logic/cubit/teller_withdraw_cubit.dart`
+- `features/withdraw/logic/cubit/teller_withdraw_state.dart`
+- `features/withdraw/presentation/screens/teller_withdraw_screen.dart`
 
----
-
-## RBAC (Role-Based Access Control)
-
-The Teller portal is protected using **RBAC Guards**, ensuring only authorized roles can access teller routes:
-- allowed: `teller`, `manager`, `admin`
-- denied: redirected to login (or access denied screen)
-
----
-
-## Notes
-- Each feature focuses on **one primary design pattern** .
-- Other utilities such as validation/logging can live in `core/` as shared helpers without being counted as patterns.
-
----
-
-## Tech Stack
-- Flutter Web
-- flutter_bloc (Cubit)
-- freezed (state unions)
-- get_it (dependency injection)
+**Benefits**
+- Clear, predictable flow and UI.
+- Avoids messy boolean flags like `isLoading`, `hasError`, etc.
+- Easy to add future states (e.g., `requiresApproval`).
 
 ---
 
+### 4) Facade Pattern — `pending_approvals` (Simplified Access Layer)
+
+**Why Facade?**  
+The Pending Approvals screen needs multiple concerns:
+- Fetch pending approvals (with pagination)
+- Normalize/parse response models
+- Provide simple data to the Cubit/UI
+
+A Facade provides a **single, simplified API** to the feature logic while hiding internal details (remote data source, mapping, pagination).
+
+**How it works in this project**
+- UI calls the Cubit (e.g., `load(page)`).
+- Cubit calls a single “facade-like” entry method (either a dedicated Facade service or a Repo method that behaves as a facade).
+- All the complexity (request building, parsing, pagination mapping) stays behind that simplified call.
+
+**Suggested / typical key files**
+- `features/pending_approvals/data/datasources/pending_approvals_remote_data_source.dart`
+- `features/pending_approvals/data/models/pending_approvals_response_model.dart`
+- `features/pending_approvals/data/repos/pending_approvals_repo_impl.dart`
+- `features/pending_approvals/logic/cubit/pending_approvals_cubit.dart`
+- `features/pending_approvals/presentation/screens/pending_approvals_screen.dart`
+
+**Benefits**
+- Keeps Cubit and UI clean and focused.
+- Easier to maintain when API changes (only facade/repo layer changes).
+- Fits well with pagination-based endpoints.
+
+---
+
+## Quick Mapping
+
+| Feature             | Design Pattern | Purpose                                                     |
+|---------------------|----------------|-------------------------------------------------------------|
+| `teller_auth`       | Strategy       | Switch login method runtime (Password/OTP/SSO)              |
+| `teller_dashboard`  | Observer       | Live UI updates based on emitted events                     |
+| `teller_deposit`    | State          | Clear transaction workflow (ready/submitting/success/error) |
+| `teller_withdraw`   | State          | Same workflow with withdrawal-specific rules                |
+| `pending_approvals` | Facade         | Provide simplified access to complex API + pagination       |
+
+---

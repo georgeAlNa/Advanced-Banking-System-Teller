@@ -2,7 +2,7 @@ sealed class DashboardEvent {}
 
 class TransactionCreated extends DashboardEvent {
   final double amount;
-  final String type; // deposit/withdraw/transfer
+  final String type; // deposit/withdraw
   final String actor;
 
   TransactionCreated({

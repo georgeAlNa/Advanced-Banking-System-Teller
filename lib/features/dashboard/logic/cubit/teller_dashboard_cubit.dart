@@ -57,7 +57,7 @@ class TellerDashboardCubit extends Cubit<TellerDashboardState> {
         type: event.type,
         actor: event.actor,
         amount: event.amount,
-        createdAt: 'now',
+        createdAt: DateTime.now().toString(),
       );
 
       return DashboardSnapshotModel(
@@ -73,7 +73,7 @@ class TellerDashboardCubit extends Cubit<TellerDashboardState> {
         title: event.title,
         message: event.message,
         severity: event.severity,
-        createdAt: 'now',
+        createdAt: DateTime.now().toString(),
       );
 
       return DashboardSnapshotModel(
